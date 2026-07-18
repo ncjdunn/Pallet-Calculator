@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#182125">
+  <title>Clay Pipe & Liner Viewer</title>
+  <style>
+    html,body{height:100%;margin:0;background:#101619;color:#eef4f5;font-family:Segoe UI,Arial,sans-serif}
+    #app{width:100%;height:100%;border:0;display:block;background:#101619}
+    #status{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:#101619;z-index:2}
+    #status div{max-width:520px}
+    #status strong{display:block;font-size:1.1rem;margin-bottom:8px}
+    #status span{color:#aebbc0;font-size:.9rem}
+    #retry{display:none;margin:16px auto 0;border:1px solid #51636b;border-radius:9px;padding:9px 13px;background:#202b30;color:#fff;cursor:pointer}
+  </style>
+</head>
+<body>
+  <div id="status"><div><strong>Loading Clay Pipe & Liner Viewer…</strong><span>The interactive model is loading from its standalone source.</span><button id="retry" type="button">Retry</button></div></div>
+  <iframe id="app" title="Interactive clay pipe and liner viewer" sandbox="allow-scripts allow-same-origin allow-pointer-lock"></iframe>
+  <script>
+    const source='https://raw.githubusercontent.com/ncjdunn/Pallet-Calculator/main/liner-viewer/index.html';
+    const status=document.getElementById('status');
+    const retry=document.getElementById('retry');
+    const frame=document.getElementById('app');
+    async function load(){
+      retry.style.display='none';
+      status.querySelector('strong').textContent='Loading Clay Pipe & Liner Viewer…';
+      status.querySelector('span').textContent='The interactive model is loading from its standalone source.';
+      try{
+        const response=await fetch(source,{cache:'no-store'});
+        if(!response.ok) throw new Error('HTTP '+response.status);
+        frame.srcdoc=await response.text();
+        frame.addEventListener('load',()=>status.remove(),{once:true});
+      }catch(error){
+        status.querySelector('strong').textContent='Viewer could not load';
+        status.querySelector('span').textContent='Check the connection and try again.';
+        retry.style.display='inline-block';
+      }
+    }
+    retry.addEventListener('click',load);
+    load();
+  </script>
+</body>
+</html>
